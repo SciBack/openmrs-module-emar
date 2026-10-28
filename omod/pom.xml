@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The .omod is a jar with config.xml at its root and the api jar in lib/ (the layout read by ModuleClassLoader). -->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent><groupId>org.openmrs.module</groupId><artifactId>emar</artifactId><version>0.2.0</version></parent>
+  <artifactId>emar-omod</artifactId>
+  <packaging>jar</packaging>
+  <dependencies>
+    <dependency><groupId>org.openmrs.module</groupId><artifactId>emar-api</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>org.openmrs.api</groupId><artifactId>openmrs-api</artifactId></dependency>
+    <dependency><groupId>org.openmrs.web</groupId><artifactId>openmrs-web</artifactId></dependency>
+    <dependency><groupId>org.openmrs.module</groupId><artifactId>fhir2-api</artifactId></dependency>
+    <dependency><groupId>org.openmrs.module</groupId><artifactId>webservices.rest-omod-common</artifactId></dependency>
+    <dependency><groupId>javax.servlet</groupId><artifactId>javax.servlet-api</artifactId></dependency>
+  </dependencies>
+  <build>
+    <finalName>emar-${project.version}</finalName>
+    <resources><resource><directory>src/main/resources</directory><filtering>true</filtering></resource></resources>
+    <plugins>
+      <plugin>
+        <artifactId>maven-dependency-plugin</artifactId><version>3.6.1</version>
+        <executions><execution><id>api-in-lib</id><phase>prepare-package</phase><goals><goal>copy-dependencies</goal></goals>
+          <configuration><outputDirectory>${project.build.outputDirectory}/lib</outputDirectory><includeArtifactIds>emar-api</includeArtifactIds><stripVersion>false</stripVersion></configuration>
+        </execution></executions>
+      </plugin>
+      <plugin>
+        <artifactId>maven-antrun-plugin</artifactId><version>3.1.0</version>
+        <executions><execution><id>rename-omod</id><phase>package</phase><goals><goal>run</goal></goals>
+          <configuration><target><copy file="${project.build.directory}/${project.build.finalName}.jar" tofile="${project.build.directory}/${project.build.finalName}.omod"/></target></configuration>
+        </execution></executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

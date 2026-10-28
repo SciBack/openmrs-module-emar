@@ -1,0 +1,4 @@
+Uuid,Void/Retire,Name,Description,_order:1000
+5c1bac4d-4152-4000-8000-000000000211,,Medication administrator (MAR),Who administered the medication
+5c1bac4d-4152-4000-8000-000000000212,,Ordering clinician (MAR),Clinician who ordered an administration without a prior order (verbal or emergency)
+5c1bac4d-4152-4000-8000-000000000213,,Countersigner (MAR),Professional who countersigned the record of a technician; intern or student

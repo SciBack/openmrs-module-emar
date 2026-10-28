@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.openmrs.module</groupId>
+  <artifactId>emar</artifactId>
+  <version>0.2.0</version>
+  <packaging>pom</packaging>
+  <name>eMAR</name>
+  <description>Electronic medication administration record (eMAR) for OpenMRS 3: FHIR MedicationAdministration on top of
+    encounter + obs group, with no tables and no Liquibase changesets.</description>
+  <modules>
+    <module>api</module>
+    <module>omod</module>
+  </modules>
+  <licenses>
+		<license>
+			<name>Mozilla Public License 2.0 with Healthcare Disclaimer</name>
+			<url>https://openmrs.org/license</url>
+		</license>
+	</licenses>
+
+	<properties>
+    <openmrsPlatformVersion>2.8.9</openmrsPlatformVersion>
+    <fhir2Version>4.3.0</fhir2Version>
+    <webservicesRestVersion>3.5.0</webservicesRestVersion>
+    <junitVersion>5.11.4</junitVersion>
+    <mockitoVersion>5.14.2</mockitoVersion>
+    <maven.compiler.release>8</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.build.outputTimestamp>2026-10-23T00:00:00Z</project.build.outputTimestamp>
+  </properties>
+  <dependencyManagement>
+    <dependencies>
+      <dependency><groupId>org.openmrs.api</groupId><artifactId>openmrs-api</artifactId><version>${openmrsPlatformVersion}</version><scope>provided</scope></dependency>
+      <dependency><groupId>org.openmrs.web</groupId><artifactId>openmrs-web</artifactId><version>${openmrsPlatformVersion}</version><scope>provided</scope></dependency>
+      <dependency><groupId>org.openmrs.module</groupId><artifactId>fhir2-api</artifactId><version>${fhir2Version}</version><scope>provided</scope></dependency>
+      <dependency><groupId>org.openmrs.module</groupId><artifactId>webservices.rest-omod-common</artifactId><version>${webservicesRestVersion}</version><scope>provided</scope></dependency>
+      <dependency><groupId>javax.servlet</groupId><artifactId>javax.servlet-api</artifactId><version>3.1.0</version><scope>provided</scope></dependency>
+      <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>${junitVersion}</version><scope>test</scope></dependency>
+      <dependency><groupId>org.mockito</groupId><artifactId>mockito-core</artifactId><version>${mockitoVersion}</version><scope>test</scope></dependency>
+      <dependency><groupId>org.mockito</groupId><artifactId>mockito-junit-jupiter</artifactId><version>${mockitoVersion}</version><scope>test</scope></dependency>
+    </dependencies>
+  </dependencyManagement>
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version></plugin>
+        <plugin><artifactId>maven-surefire-plugin</artifactId><version>3.5.2</version></plugin>
+        <plugin><artifactId>maven-jar-plugin</artifactId><version>3.4.2</version></plugin>
+        <plugin><artifactId>maven-resources-plugin</artifactId><version>3.3.1</version></plugin>
+      </plugins>
+    </pluginManagement>
+  </build>
+  <repositories>
+    <repository><id>openmrs-repo</id><url>https://mavenrepo.openmrs.org/public</url></repository>
+  </repositories>
+</project>
