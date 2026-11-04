@@ -87,3 +87,25 @@ del módulo. Comprobarlo en una instancia de prueba antes de depender de ello.
 
 Acreditación SIHCE (Directiva 373, num. 5.11), firma digital IOFE (Ley 27269), alojamiento (Directiva 343) y datos
 personales sensibles (Ley 29733): dependen de la distribución y de la institución, no de este módulo.
+
+## 5. Directiva 373 (acreditación SIHCE): criterios a los que el módulo aporta
+
+Ampliación del 04-nov-2026. Las filas de las secciones 1 a 4 no cambian. Los criterios del Perfil Funcional Global
+(anexos 09–12) se evalúan sobre **todo** el SIHCE, no por módulo. Lo que sigue dice qué aporta el eMAR **para sus
+propios registros**; que el criterio se cumpla depende de la distribución. La gradación es 2 o 0, y el expediente se
+desaprueba con menos del 100 % de los criterios obligatorios (num. 6.5.b). Códigos y páginas del PDF de la Directiva
+373-MINSA/OGTI-2025.
+
+| Criterio | Qué pide | Aporte del módulo (registros MAR) | Lo que no resuelve el módulo |
+|---|---|---|---|
+| `N0INFREG03.1`, `N0INFREG04.1`–`04.5` (pp. 64–65) | Enmendar y auditar cada enmienda con el valor original y el enmendado, autor y fecha | La corrección crea una versión nueva con motivo y «dato corregido» y anula la anterior sin borrarla (`EmarServiceImpl.correct`, sección 1) | El resto de la historia clínica: encuentros y personas sin historial de cambios si la distribución no activa Envers |
+| `N0INFREG03.2` (p. 64), `N0.GBL.008` (p. 56) | Evento de firma del autor; firma digital para el no repudio | Aviso «Registro sin firma digital» (`showUnsignedNotice`, sección 1) | Firma digital 🔒 (Ley 27269, IOFE) |
+| `N0INFREG08.x`, `N0INFREG09.x` (pp. 66–67) | Auditar cada visualización y cada salida, con paciente, usuario, aplicación y fecha | Lecturas, escrituras, denegaciones y rechazos del MAR en el logger `org.openmrs.module.emar.AUDIT` (sección 1) | Salidas (impresiones, informes) del MAR y lecturas del resto del sistema; retención y almacenamiento 🔒 |
+| `N0INFREG11.1`, `N0INFREG12.x` (p. 68) | **Eliminar** entradas según la política (p. ej. al vencer la conservación legal) y auditar cada eliminación | La anulación deja rastro | ⚠️ **Tensión abierta:** el módulo rechaza **siempre** la purga (`RecordLockInterceptor.onDelete`, sección 1). Si el verificador exige demostrar la eliminación al vencer el plazo de conservación, hará falta una vía de purga autorizada y auditada. No resuelto |
+| Anexo 10, formato «Notificación de sospechas de RAM» (p. 62) | El formato, firmado | Se registra la sospecha desde la administración (`/emar/administration/{uuid}/suspected-adr`, sección 1) | El formato de notificación (NTS 123) y la firma |
+| Anexo 23, grupo `N3.SOP.02` (p. 121) | Receta y farmacia: dosis faltante o inválida, reimpresiones, medicamentos inactivados, órdenes | Ninguno: trata de prescripción y farmacia, no del registro de administración | Fuera del módulo |
+
+**Plazos** (para el bloqueante de la sección 4): la RM 188-2026/MINSA, art. 1, amplía 12 meses los numerales **5.10 y
+8.1** y **no** el 5.11. El 8.1 exige el SIHCE **acreditado** dentro del plazo, que con la ampliación vence hacia el
+12-mar-2027, contado desde la vigencia de la directiva (publicada el 11-mar-2025). La auditoría de un establecimiento
+concreto (cartera, perfiles, mediador FHIR, requisitos básicos) vive en su capa institución, no en este módulo.
