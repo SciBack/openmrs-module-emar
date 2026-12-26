@@ -14,6 +14,9 @@ import java.util.Set;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.hibernate.FlushMode;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
 import org.hibernate.proxy.HibernateProxy;
 import org.openmrs.Concept;
 import org.openmrs.Encounter;
@@ -58,10 +61,36 @@ public final class EmarIndex {
 	        PrivilegeConstants.GET_GLOBAL_PROPERTIES };
 
 	/**
+	 * Runs the load without the automatic flush. The advice calls it while the user's obs are being saved: a query would
+	 * flush the half-edited obs, the core rejects that («Editing the fields [valueText] on Obs is not allowed») and the
+	 * whole transaction is rolled back. Same pattern as the core's HibernateAdministrationDAO.validate().
+	 */
+	static void withoutFlush(Session session, Runnable load) {
+		FlushMode previous = session.getHibernateFlushMode();
+		session.setHibernateFlushMode(FlushMode.MANUAL);
+		try {
+			load.run();
+		}
+		finally {
+			session.setHibernateFlushMode(previous);
+		}
+	}
+
+	public static synchronized void reload() {
+		try {
+			withoutFlush(Context.getRegisteredComponent("sessionFactory", SessionFactory.class).getCurrentSession(),
+			    EmarIndex::load);
+		}
+		catch (RuntimeException e) {
+			log.warn("eMAR: could not load the record lock index: " + e.getMessage());
+		}
+	}
+
+	/**
 	 * Loads with read-only proxy privileges: the advice runs as the requesting user, who may not have «Get Concepts»;
 	 * without this the lock would stay open for that user.
 	 */
-	public static synchronized void reload() {
+	private static void load() {
 		for (String p : PROXIES) {
 			Context.addProxyPrivilege(p);
 		}
@@ -90,9 +119,6 @@ public final class EmarIndex {
 				log.warn("eMAR: missing metadata (" + missing + " concepts" + (et == null ? " and the encounter type" : "")
 				        + "); record locks are partial until the configuration is installed");
 			}
-		}
-		catch (RuntimeException e) {
-			log.warn("eMAR: could not load the record lock index: " + e.getMessage());
 		}
 		finally {
 			for (String p : PROXIES) {

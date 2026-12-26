@@ -334,3 +334,5 @@ In worklists, restricted medications are shown with the «Restricted treatment»
   `emergency`, `pending`, `countersigned`, `regularized`, `mild|moderate|severe`, `notified`, field codes); privileges
   `eMAR: …`; ADR reporting deadlines configurable (`emar.adr*ReportingDeadlineHours`, same defaults); error messages and
   the restricted label localized (English, Spanish).
+- 26-Dec-2026 (0.2.1): no contract change. Fixes a random HTTP 500 («Transaction rolled back») when anyone edited a
+  clinical text obs while the record lock index was being reloaded.
